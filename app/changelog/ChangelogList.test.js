@@ -28,6 +28,11 @@ test("what's new uses a green version heading and plain update text", () => {
   );
   assert.match(html, /<h2[^>]*>Photos, stock, and the steps you repeat<\/h2>/);
   assert.match(html, /use Transaction to record stock going out or coming in/);
-  assert.doesNotMatch(html, /Upcoming/);
+  assert.match(
+    html,
+    /<h1[^>]*bg-nv-green-dark[^>]*>v0\.8 · Upcoming<\/h1>/
+  );
+  assert.match(html, /<h2[^>]*>A walk-through for a new shop<\/h2>/);
+  assert.match(html, /one first step at a time/);
   assert.doesNotMatch(html, /shadow-brutal|bg-nv-paper|bg-nv-purple-dark/);
 });
