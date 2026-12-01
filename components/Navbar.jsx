@@ -138,7 +138,7 @@ export default function Navbar({ onNavigate, onClose, closeButtonRef }) {
         </div>
       ) : null}
       <Link
-        href="/items"
+        href="/home"
         onClick={onNavigate}
         className="flex flex-row items-center gap-2 border-b-brutal border-black bg-nv-teal/80 px-4 py-5 text-white"
       >
@@ -152,6 +152,17 @@ export default function Navbar({ onNavigate, onClose, closeButtonRef }) {
       </Link>
 
       <nav className="flex flex-1 flex-col gap-2 overflow-y-auto p-3" aria-label="Main">
+        <Link
+          href="/home"
+          onClick={onNavigate}
+          className={`${brutalChrome} block px-3 py-2.5 text-xs font-black uppercase tracking-wide ${
+            pathname === "/home"
+              ? "bg-nv-violet text-white"
+              : "bg-nv-paper hover:bg-nv-cyan/20"
+          }`}
+        >
+          Home
+        </Link>
         {isPlatformAdmin && (
           <Link
             href="/admin"

@@ -20,12 +20,13 @@ export default function SetupWalkthrough({
   onHide,
   onContinue,
   continueHref,
+  className = "",
 }) {
   const headingId = useId();
   if (!view || view.kind === "hidden") return null;
 
   return (
-    <section className={`mb-4 ${brutalChrome} bg-nv-paper`} aria-labelledby={headingId}>
+    <section className={`${className || "mb-4"} ${brutalChrome} bg-nv-paper`} aria-labelledby={headingId}>
       <header className="flex items-start justify-between gap-3 border-b-brutal-xs border-black bg-nv-purple-dark px-4 py-3">
         <div className="min-w-0">
           <h2 id={headingId} className="text-sm font-black uppercase tracking-wide">

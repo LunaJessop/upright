@@ -86,7 +86,11 @@ test("the setup page is the walk-through, not a starter-pack picker", () => {
   const checklist = readFileSync(new URL("./SetupChecklist.jsx", import.meta.url), "utf8");
   const items = readFileSync(new URL("../app/items/page.jsx", import.meta.url), "utf8");
   assert.match(setup, /SetupChecklist/);
-  assert.match(items, /<SetupChecklist \/>/);
+  assert.match(items, /SetupChecklist surface="link"/);
+  assert.match(
+    readFileSync(new URL("../app/home/page.jsx", import.meta.url), "utf8"),
+    /<SetupChecklist className="home-span" \/>/
+  );
   for (const source of [setup, checklist]) {
     assert.doesNotMatch(source, /applyOnboardingTemplate|getOnboardingTemplates|Pick what you make|starter pack/i);
   }

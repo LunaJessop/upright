@@ -50,6 +50,7 @@ function isHelpPath(pathname) {
 // Real app routes. Anything else (for example /orders) is an unknown URL and
 // must render app/not-found instead of being treated as a protected page.
 const PROTECTED_PREFIXES = [
+  "/home",
   "/items",
   "/batches",
   "/admin",
@@ -265,13 +266,13 @@ function AppShellInner({ children }) {
         const next = safeNextPath(
           new URLSearchParams(window.location.search).get("next")
         );
-        router.replace(next || "/items");
+        router.replace(next || "/home");
       } else if (!isBillingFlow) {
         router.replace("/register/plan");
       }
     }
     if (user && isAdminPath && !isPlatformAdmin) {
-      router.replace(hasReadAccess ? "/items" : "/register/plan");
+      router.replace(hasReadAccess ? "/home" : "/register/plan");
     }
   }, [
     user,

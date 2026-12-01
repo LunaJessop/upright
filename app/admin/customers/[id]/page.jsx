@@ -396,7 +396,7 @@ export default function AdminCustomerPage({ params }) {
                                 setStoredToken(data.token);
                                 const nextUser = await refreshSession();
                                 if (!nextUser) throw new Error("Could not open the view.");
-                                router.push("/items");
+                                router.push("/home");
                                 return `Viewing as ${row.email}.`;
                               },
                             })
