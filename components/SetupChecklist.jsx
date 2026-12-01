@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getOnboardingStatus } from "@/app/api/apiHandler";
@@ -74,7 +75,7 @@ function saveSkipped(list) {
   for (const listener of skipListeners) listener();
 }
 
-export default function SetupChecklist({ surface = "card" }) {
+export default function SetupChecklist({ surface = "card", className = "" }) {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [status, setStatus] = useState(null);
@@ -87,7 +88,7 @@ export default function SetupChecklist({ surface = "card" }) {
     checklistHiddenOnServer
   );
   const [dismissedNow, setDismissedNow] = useState(false);
-  const hidden = surface === "card" && (storedHidden || dismissedNow);
+  const hidden = surface !== "page" && (storedHidden || dismissedNow);
 
   useEffect(() => {
     if (authLoading || !user || hidden) return undefined;
@@ -123,12 +124,12 @@ export default function SetupChecklist({ surface = "card" }) {
   }, [authLoading, hidden, user]);
 
   useEffect(() => {
-    if (!status || hidden) return;
+    if (surface === "link" || !status || hidden) return;
     const next = walkthroughView(status, skipped);
     if (next.kind === "step" || next.kind === "skipped") {
       rememberWalkthroughActive(window.sessionStorage);
     }
-  }, [hidden, skipped, status]);
+  }, [hidden, skipped, status, surface]);
 
   const celebrate =
     !hidden &&
@@ -167,7 +168,7 @@ export default function SetupChecklist({ surface = "card" }) {
       // The card can still close for this visit.
     }
     setDismissedNow(true);
-    if (surface === "page") router.push("/items");
+    if (surface === "page") router.push("/home");
   }
 
   if (hidden) return null;
@@ -189,6 +190,20 @@ export default function SetupChecklist({ surface = "card" }) {
   }
 
   const view = walkthroughView(status, skipped);
+  if (surface === "link") {
+    if (view.kind !== "step" && view.kind !== "skipped") return null;
+    const label =
+      view.kind === "skipped"
+        ? "Your setup steps are waiting on Home"
+        : "Continue setting up your shop";
+    return (
+      <p className="mb-4 text-sm font-medium">
+        <Link href="/home" className="font-bold underline">
+          {label}
+        </Link>
+      </p>
+    );
+  }
   if (view.kind === "hidden") {
     if (surface !== "page") return null;
     return (
@@ -213,6 +228,7 @@ export default function SetupChecklist({ surface = "card" }) {
   return (
     <SetupWalkthrough
       view={view}
+      className={className}
       onSkip={skip}
       onResume={resume}
       onHide={dismiss}

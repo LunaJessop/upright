@@ -142,6 +142,7 @@ test("inventory, history, and vendor lots reserve the loaded blocks", () => {
 test("the item and batch screens use those outlines instead of a loading sentence", () => {
   const root = new URL("../", import.meta.url);
   const checks = [
+    ["app/home/page.jsx", "HomeBoardSkeleton", "Loading your shop…"],
     ["app/items/page.jsx", "ItemListSkeleton", "Loading items…"],
     ["app/batches/page.jsx", "BatchListSkeleton", "Loading queue…"],
     ["app/items/[id]/page.jsx", "ItemDetailSkeleton", "Loading item…"],

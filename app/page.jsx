@@ -47,7 +47,7 @@ export default function LandingPage() {
           <div className="landing-fade landing-delay-5 mt-10 flex flex-wrap items-center gap-3">
             {!loading && isAuthed ? (
               <Link
-                href="/items"
+                href="/home"
                 className="border-brutal border-black bg-nv-violet px-6 py-3 text-xs font-black uppercase tracking-wide text-white shadow-brutal transition-transform hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none"
               >
                 Open app

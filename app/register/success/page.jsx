@@ -21,7 +21,7 @@ export default function RegisterSuccessPage() {
       return;
     }
     if (hasAppAccess) {
-      router.replace("/items");
+      router.replace("/home");
     }
   }, [loading, user, hasAppAccess, router]);
 

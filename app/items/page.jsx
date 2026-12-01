@@ -283,7 +283,7 @@ export default function ItemsPage() {
           </div>
         </header>
 
-        <SetupChecklist />
+        <SetupChecklist surface="link" />
 
         <section className={`${brutalChrome} bg-nv-paper`}>
           <div className="space-y-3 border-b-brutal-xs border-black bg-nv-grey p-3 sm:p-4">
