@@ -1,15 +1,24 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getOnboardingStatus } from "@/app/api/apiHandler";
 import { useAuth } from "@/components/AuthProvider";
-import { brutalChrome, rowStripe } from "@/lib/chrome";
+import SetupWalkthrough from "@/components/SetupWalkthrough";
 import {
+  SETUP_CELEBRATION_MS,
   SETUP_CHECKLIST_KEY,
-  checklistComplete,
+  SETUP_SKIP_KEY,
+  SETUP_WALKTHROUGH_ACTIVE_KEY,
+  clearWalkthroughActive,
+  readSkippedSteps,
+  rememberWalkthroughActive,
   setupChecklistDismissed,
-  setupStepHref,
+  showWalkthroughCelebration,
+  walkthroughView,
+  walkthroughWasActive,
+  withSkippedStep,
+  withoutSkippedStep,
 } from "@/lib/onboarding";
 
 function subscribeChecklist() {
@@ -24,39 +33,132 @@ function checklistHiddenOnServer() {
   return true;
 }
 
-export default function SetupChecklist() {
+const NO_SKIPS = [];
+let skippedRaw;
+let skippedList = NO_SKIPS;
+const skipListeners = new Set();
+
+function subscribeSkipped(listener) {
+  skipListeners.add(listener);
+  return () => skipListeners.delete(listener);
+}
+
+function currentSkipped() {
+  let raw = null;
+  try {
+    raw = window.localStorage.getItem(SETUP_SKIP_KEY);
+  } catch {
+    raw = null;
+  }
+  if (raw === skippedRaw) return skippedList;
+  skippedRaw = raw;
+  const next = raw ? readSkippedSteps(raw) : NO_SKIPS;
+  skippedList = next.length === 0 ? NO_SKIPS : next;
+  return skippedList;
+}
+
+function saveSkipped(list) {
+  const next = Array.isArray(list) && list.length > 0 ? list : NO_SKIPS;
+  const raw = JSON.stringify(next);
+  try {
+    window.localStorage.setItem(SETUP_SKIP_KEY, raw);
+    skippedRaw = raw;
+  } catch {
+    try {
+      skippedRaw = window.localStorage.getItem(SETUP_SKIP_KEY);
+    } catch {
+      skippedRaw = null;
+    }
+  }
+  skippedList = next;
+  for (const listener of skipListeners) listener();
+}
+
+export default function SetupChecklist({ surface = "card" }) {
+  const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [status, setStatus] = useState(null);
+  const [loadError, setLoadError] = useState(false);
+  const [celebrationClosed, setCelebrationClosed] = useState(false);
+  const skipped = useSyncExternalStore(subscribeSkipped, currentSkipped, () => NO_SKIPS);
   const storedHidden = useSyncExternalStore(
     subscribeChecklist,
     readChecklistHidden,
     checklistHiddenOnServer
   );
   const [dismissedNow, setDismissedNow] = useState(false);
-  const hidden = storedHidden || dismissedNow;
+  const hidden = surface === "card" && (storedHidden || dismissedNow);
 
   useEffect(() => {
-    if (authLoading || !user || hidden) return;
+    if (authLoading || !user || hidden) return undefined;
     let cancelled = false;
-    getOnboardingStatus()
-      .then((data) => {
-        if (!cancelled) setStatus(data);
-      })
-      .catch(() => {
-        if (!cancelled) setStatus(null);
-      });
+
+    const load = () => {
+      getOnboardingStatus()
+        .then((data) => {
+          if (cancelled) return;
+          setStatus(data);
+          setLoadError(false);
+        })
+        .catch(() => {
+          if (!cancelled) setLoadError(true);
+        });
+    };
+
+    load();
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+
+    window.addEventListener("focus", load);
+    window.addEventListener("pageshow", load);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", load);
+      window.removeEventListener("pageshow", load);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [authLoading, hidden, user]);
 
-  if (hidden || !status || checklistComplete(status)) return null;
+  useEffect(() => {
+    if (!status || hidden) return;
+    const next = walkthroughView(status, skipped);
+    if (next.kind === "step" || next.kind === "skipped") {
+      rememberWalkthroughActive(window.sessionStorage);
+    }
+  }, [hidden, skipped, status]);
 
-  const steps = Array.isArray(status.checklist) ? status.checklist : [];
-  const needsStarter = steps.some(
-    (step) => (step.key === "phases" || step.key === "buy_items") && !step.done
-  );
-  const founder = user?.role === "founder";
+  const celebrate =
+    !hidden &&
+    surface === "card" &&
+    !celebrationClosed &&
+    showWalkthroughCelebration(
+      status,
+      walkthroughWasActive(() => {
+        if (typeof window === "undefined") return null;
+        return window.sessionStorage.getItem(SETUP_WALKTHROUGH_ACTIVE_KEY);
+      })
+    );
+
+  useEffect(() => {
+    if (!celebrate) return undefined;
+    const timer = window.setTimeout(() => {
+      clearWalkthroughActive(window.sessionStorage);
+      setCelebrationClosed(true);
+    }, SETUP_CELEBRATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [celebrate]);
+
+  function closeCelebration() {
+    clearWalkthroughActive(window.sessionStorage);
+    setCelebrationClosed(true);
+  }
+
+  function persistSkipped(next) {
+    saveSkipped(next);
+  }
 
   function dismiss() {
     try {
@@ -65,54 +167,57 @@ export default function SetupChecklist() {
       // The card can still close for this visit.
     }
     setDismissedNow(true);
+    if (surface === "page") router.push("/items");
+  }
+
+  if (hidden) return null;
+
+  if (authLoading || !user || !status) {
+    if (surface !== "page") return null;
+    if (!authLoading && user && loadError && !status) {
+      return (
+        <p className="border-brutal-xs border-black bg-nv-paper px-4 py-3 text-sm font-medium">
+          We couldn&apos;t load the steps. Refresh the page and try again.
+        </p>
+      );
+    }
+    return (
+      <p className="text-xs font-bold uppercase tracking-wide text-nv-ink/55">
+        Loading your steps…
+      </p>
+    );
+  }
+
+  const view = walkthroughView(status, skipped);
+  if (view.kind === "hidden") {
+    if (surface !== "page") return null;
+    return (
+      <p className="border-brutal-xs border-black bg-nv-paper px-4 py-3 text-sm font-medium">
+        Nothing to set up right now.
+      </p>
+    );
+  }
+  if (view.kind === "complete" && surface !== "page" && !celebrate) return null;
+
+  function skip() {
+    if (view.kind !== "step") return;
+    persistSkipped(withSkippedStep(skipped, view.step.key));
+  }
+
+  function resume() {
+    const nextKey = view.pending[0]?.key;
+    if (!nextKey) return;
+    persistSkipped(withoutSkippedStep(skipped, nextKey));
   }
 
   return (
-    <section className={`mb-4 ${brutalChrome} bg-nv-paper`}>
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b-brutal-xs border-black bg-nv-purple-dark px-4 py-3">
-        <div>
-          <h2 className="text-sm font-black uppercase tracking-wide">Set up your shop</h2>
-          <p className="mt-1 max-w-xl text-xs font-medium">
-            A few minutes. No spreadsheet. Finish these and the card goes away.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={dismiss}
-          className="border-brutal-xs border-black bg-nv-paper px-2 py-1 text-[10px] font-black uppercase tracking-wide text-black"
-        >
-          Hide for now
-        </button>
-      </header>
-      {founder && needsStarter ? (
-        <div className="border-b border-black/10 px-4 py-3">
-          <Link
-            href="/setup"
-            className="inline-block border-brutal-xs border-black bg-nv-green-dark px-3 py-1.5 text-[10px] font-black uppercase tracking-wide"
-          >
-            Pick what you make
-          </Link>
-        </div>
-      ) : null}
-      <ul>
-        {steps.map((step, index) => (
-          <li key={step.key} className={rowStripe(index, "purple")}>
-            <Link
-              href={setupStepHref(step.key)}
-              className="flex items-center justify-between gap-3 px-4 py-2"
-            >
-              <span className="text-sm font-bold">{step.label}</span>
-              <span
-                className={`border-brutal-xs border-black px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ${
-                  step.done ? "bg-nv-green-dark" : "bg-nv-paper text-black"
-                }`}
-              >
-                {step.done ? "Done" : "To do"}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <SetupWalkthrough
+      view={view}
+      onSkip={skip}
+      onResume={resume}
+      onHide={dismiss}
+      onContinue={surface === "card" && celebrate ? closeCelebration : undefined}
+      continueHref={surface === "page" && view.kind === "complete" ? "/items" : undefined}
+    />
   );
 }
