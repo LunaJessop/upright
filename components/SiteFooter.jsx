@@ -9,6 +9,12 @@ export default function SiteFooter() {
         dotClassName="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-white"
       />
       <Link
+        href="/feedback"
+        className="text-[10px] font-bold uppercase tracking-widest text-white hover:underline"
+      >
+        Feedback
+      </Link>
+      <Link
         href="/terms"
         className="text-[10px] font-bold uppercase tracking-widest text-white hover:underline"
       >

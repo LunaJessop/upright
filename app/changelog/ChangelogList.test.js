@@ -33,7 +33,7 @@ test("what's new uses a green version heading and plain update text", () => {
     /<h1[^>]*bg-nv-green-dark[^>]*>v0\.8 · Upcoming<\/h1>/
   );
   assert.match(html, /<h2[^>]*>Tell us how Upright is working<\/h2>/);
-  assert.match(html, /Give feedback from Home or the menu/);
+  assert.match(html, /Give feedback from the link next to What(?:'|&#x27;)s new/);
   assert.match(html, /<h2[^>]*>A walk-through for a new shop<\/h2>/);
   assert.match(html, /one first step at a time/);
   assert.doesNotMatch(html, /shadow-brutal|bg-nv-paper|bg-nv-purple-dark/);

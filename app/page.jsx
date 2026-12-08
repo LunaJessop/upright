@@ -130,6 +130,12 @@ export default function LandingPage() {
                 dotClassName="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-white"
               />
               <Link
+                href="/feedback"
+                className="border-brutal border-black bg-transparent px-4 py-2 text-[10px] font-black uppercase tracking-wide text-white transition-transform hover:-translate-y-0.5"
+              >
+                Feedback
+              </Link>
+              <Link
                 href="/auth"
                 className="border-brutal border-black bg-nv-paper px-4 py-2 text-[10px] font-black uppercase tracking-wide text-nv-ink shadow-brutal-btn transition-transform hover:-translate-y-0.5"
               >
