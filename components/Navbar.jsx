@@ -195,6 +195,17 @@ export default function Navbar({ onNavigate, onClose, closeButtonRef }) {
         >
           Help
         </a>
+        <Link
+          href="/feedback"
+          onClick={onNavigate}
+          className={`${brutalChrome} block px-3 py-2.5 text-xs font-black uppercase tracking-wide ${
+            pathname === "/feedback"
+              ? "bg-nv-violet text-white"
+              : "bg-nv-paper hover:bg-nv-cyan/20"
+          }`}
+        >
+          Give feedback
+        </Link>
       </nav>
 
       <div className={`mt-auto border-t-brutal border-black bg-nv-paper p-3`}>

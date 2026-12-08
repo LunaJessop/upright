@@ -51,6 +51,7 @@ function isHelpPath(pathname) {
 // must render app/not-found instead of being treated as a protected page.
 const PROTECTED_PREFIXES = [
   "/home",
+  "/feedback",
   "/items",
   "/batches",
   "/admin",

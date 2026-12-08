@@ -9,6 +9,11 @@ import {
 import { customerListQuery } from "@/lib/adminCustomers";
 import { activityQuery, auditQuery } from "@/lib/adminOps";
 import {
+  FEEDBACK_STATUSES,
+  feedbackListQuery,
+  validateFeedback,
+} from "@/lib/feedback";
+import {
   ItemPhotoError,
   PHOTO_MESSAGES,
   itemPhotoThumbPath,
@@ -313,6 +318,49 @@ export const extendAdminGrace = (customerId, days) =>
     { days },
     "Failed to extend grace"
   );
+
+export const submitFeedback = async (input) => {
+  const prepared = validateFeedback(input);
+  if (!prepared.ok) {
+    const error = new Error(prepared.message);
+    error.status = 400;
+    error.errors = prepared.errors;
+    throw error;
+  }
+  const response = await apiFetch(`${getBaseUrl()}/api/feedback`, {
+    method: "POST",
+    headers: authHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify(prepared.body),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw httpError(response, data, "Could not send feedback");
+  return data;
+};
+
+export const listAdminFeedback = async ({ status } = {}) => {
+  const qs = feedbackListQuery(status);
+  const path = qs ? `/api/admin/feedback?${qs}` : "/api/admin/feedback";
+  return getAdminJson(path, "Failed to load feedback");
+};
+
+export const updateAdminFeedbackStatus = async (id, status) => {
+  if (!FEEDBACK_STATUSES.includes(status)) {
+    const error = new Error("Choose new, reviewed, or archived.");
+    error.status = 400;
+    throw error;
+  }
+  const response = await apiFetch(
+    `${getBaseUrl()}/api/admin/feedback/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ status }),
+    }
+  );
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw httpError(response, data, "Failed to update feedback");
+  return data;
+};
 
 export const startAdminImpersonation = (customerId, userId, reason) =>
   postAdminJson(
