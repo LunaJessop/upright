@@ -23,6 +23,11 @@ const NAV = [
     label: "Audit",
     current: (pathname) => pathname.startsWith("/admin/audit"),
   },
+  {
+    href: "/admin/feedback",
+    label: "Feedback",
+    current: (pathname) => pathname.startsWith("/admin/feedback"),
+  },
 ];
 
 export function formatAdminDate(value) {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GetAllBatches, GetAllItems, GetAllInventory, getOnboardingStatus } from "@/app/api/apiHandler";
 import { useAuth } from "@/components/AuthProvider";
@@ -73,6 +74,28 @@ export default function HomePage() {
         <div className="home-board" aria-busy={loading ? "true" : undefined}>
           <SetupChecklist className="home-span" />
           {loading || !model ? <HomeBoardSkeleton /> : <HomeBoard model={model} />}
+          <section
+            data-home-card="feedback"
+            aria-labelledby="home-feedback"
+            className={`home-span ${brutalChrome} bg-nv-paper`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <h2 id="home-feedback" className="text-sm font-black uppercase tracking-wide">
+                  Give feedback
+                </h2>
+                <p className="mt-1 text-sm font-medium leading-relaxed">
+                  How is Upright working for your shop? Three ratings, and a note if you want.
+                </p>
+              </div>
+              <Link
+                href="/feedback"
+                className="inline-block border-brutal-xs border-black bg-nv-violet px-4 py-3 text-xs font-black uppercase tracking-wide text-white"
+              >
+                Give feedback
+              </Link>
+            </div>
+          </section>
         </div>
       </div>
     </div>
