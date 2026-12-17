@@ -29,10 +29,10 @@ export function SkeletonBlock({ className = "inline-block h-4 w-16" }) {
   return <Bone className={className} />;
 }
 
-function SkeletonRegion({ label, announce = true, skeleton, children }) {
+function SkeletonRegion({ label, announce = true, skeleton, className = "", children }) {
   if (!announce) {
     return (
-      <div aria-hidden="true" data-skeleton={skeleton}>
+      <div aria-hidden="true" data-skeleton={skeleton} className={className}>
         {children}
       </div>
     );
@@ -43,9 +43,12 @@ function SkeletonRegion({ label, announce = true, skeleton, children }) {
       aria-live="polite"
       aria-busy="true"
       data-skeleton={skeleton}
+      className={className}
     >
       <p className="sr-only">{label}</p>
-      <div aria-hidden="true">{children}</div>
+      <div aria-hidden="true" className={className === "contents" ? "contents" : undefined}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -448,6 +451,33 @@ export function ItemDetailSkeleton() {
             <PhaseBlock tone="purple" />
           </SectionShell>
         </div>
+      </div>
+    </SkeletonRegion>
+  );
+}
+
+export function HomeBoardSkeleton() {
+  const cards = [
+    ["Needs attention", "bg-nv-purple-dark"],
+    ["Batches", "bg-nv-green-dark"],
+    ["To do", "bg-nv-purple-dark"],
+  ];
+  return (
+    <SkeletonRegion label="Loading your shop" skeleton="home" className="home-span">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {cards.map(([title, accent]) => (
+          <section key={title} className={`${brutalChrome} bg-nv-paper`}>
+            <header className={`border-b-brutal-xs border-black px-4 py-2 ${accent}`}>
+              <h2 className="text-sm font-black uppercase tracking-wide">{title}</h2>
+            </header>
+            <div className="space-y-3 px-4 py-3">
+              <Bone className="block h-4 w-2/3" />
+              <Bone className="block h-3 w-full" />
+              <Bone className="block h-3 w-5/6" />
+              <Bone className="block h-3 w-4/6" />
+            </div>
+          </section>
+        ))}
       </div>
     </SkeletonRegion>
   );

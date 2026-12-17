@@ -329,6 +329,35 @@ textarea:not(.border-0) {
   }
 }
 
+/* Home: the setup guide spans every column, then cards flow left to right. */
+.home-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .home-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.home-span {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.home-card {
+  min-width: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .landing-blob,
   .landing-fade,

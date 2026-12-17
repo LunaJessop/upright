@@ -133,7 +133,7 @@ export default function PublicSiteHeader() {
     onHelp ? "text-nv-violet" : "text-nv-ink/70 hover:text-nv-ink"
   }`;
 
-  const ctaHref = !loading && isAuthed ? "/items" : "/auth";
+  const ctaHref = !loading && isAuthed ? "/home" : "/auth";
   const ctaLabel = !loading && isAuthed ? "Open app" : "Log in / Register";
 
   return (

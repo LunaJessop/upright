@@ -138,7 +138,7 @@ export default function Navbar({ onNavigate, onClose, closeButtonRef }) {
         </div>
       ) : null}
       <Link
-        href="/items"
+        href="/home"
         onClick={onNavigate}
         className="flex flex-row items-center gap-2 border-b-brutal border-black bg-nv-teal/80 px-4 py-5 text-white"
       >
@@ -152,6 +152,17 @@ export default function Navbar({ onNavigate, onClose, closeButtonRef }) {
       </Link>
 
       <nav className="flex flex-1 flex-col gap-2 overflow-y-auto p-3" aria-label="Main">
+        <Link
+          href="/home"
+          onClick={onNavigate}
+          className={`${brutalChrome} block px-3 py-2.5 text-xs font-black uppercase tracking-wide ${
+            pathname === "/home"
+              ? "bg-nv-violet text-white"
+              : "bg-nv-paper hover:bg-nv-cyan/20"
+          }`}
+        >
+          Home
+        </Link>
         {isPlatformAdmin && (
           <Link
             href="/admin"
@@ -219,11 +230,21 @@ export default function Navbar({ onNavigate, onClose, closeButtonRef }) {
             </span>
           </span>
         </Link>
-        <ChangelogLink
-          onClick={onNavigate}
-          className="mb-2 inline-flex w-full items-center justify-between border-brutal-xs border-black bg-nv-paper px-2 py-1 text-[10px] font-black uppercase tracking-wide"
-          dotClassName="inline-block h-2 w-2 shrink-0 rounded-full bg-nv-violet"
-        />
+        <div className="mb-2 flex items-stretch gap-1">
+          <ChangelogLink
+            onClick={onNavigate}
+            className="inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap border-brutal-xs border-black bg-nv-paper px-1 py-1 text-[10px] font-black uppercase tracking-wide"
+            dotClassName="inline-block h-2 w-2 shrink-0 rounded-full bg-nv-violet"
+          />
+          <Link
+            href="/feedback"
+            onClick={onNavigate}
+            aria-current={pathname === "/feedback" ? "page" : undefined}
+            className="inline-flex min-w-0 flex-1 items-center justify-center whitespace-nowrap border-brutal-xs border-black bg-nv-paper px-1 py-1 text-center text-[10px] font-black uppercase tracking-wide"
+          >
+            Feedback
+          </Link>
+        </div>
         <button
           type="button"
           onClick={handleLogout}

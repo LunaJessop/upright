@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import BrutalSwitch from "@/components/BrutalSwitch";
 import HelpIcon from "@/components/HelpIcon";
@@ -34,7 +34,16 @@ import {
   submitQueuedItems,
   withStagedPhoto,
 } from "@/lib/itemPhoto";
+import { searchRequestsMakeItem } from "@/lib/onboarding";
 import { routerRecordId, startItemFromRouter, withSourceRouter } from "@/lib/routerApply";
+
+function subscribeWalkthroughSearch() {
+  return () => {};
+}
+
+function readMakeRequest() {
+  return searchRequestsMakeItem(window.location.search);
+}
 
 const inputClass = `w-full ${controlClass} placeholder:text-black/40`;
 const labelClass = "text-[10px] font-black uppercase tracking-wide";
@@ -419,7 +428,14 @@ export default function NewItem() {
   }, []);
   const [name, setName] = useState(INITIAL_FORM.name);
   const [description, setDescription] = useState(INITIAL_FORM.description);
-  const [makeOrBuy, setMakeOrBuy] = useState(INITIAL_FORM.makeOrBuy);
+  const requestedMake = useSyncExternalStore(
+    subscribeWalkthroughSearch,
+    readMakeRequest,
+    () => false
+  );
+  const [makeChoice, setMakeChoice] = useState(null);
+  const makeOrBuy = makeChoice === null ? requestedMake : makeChoice;
+
   const [unitOfMeasure, setUnitOfMeasure] = useState(INITIAL_FORM.unitOfMeasure);
   const [defaultUnitPrice, setDefaultUnitPrice] = useState(INITIAL_FORM.defaultUnitPrice);
   const [unitCost, setUnitCost] = useState(INITIAL_FORM.unitCost);
@@ -458,7 +474,7 @@ export default function NewItem() {
   };
 
   const handleMakeOrBuyChange = (value) => {
-    setMakeOrBuy(value);
+    setMakeChoice(value);
     if (value) {
       setVendor(UNSET_SELECT);
       if (!unitSellPrice && unitCost) setUnitSellPrice(unitCost);
@@ -614,7 +630,7 @@ export default function NewItem() {
   const applyFormFields = (fields) => {
     setName(fields.name);
     setDescription(fields.description);
-    setMakeOrBuy(fields.makeOrBuy);
+    setMakeChoice(fields.makeOrBuy);
     setUnitOfMeasure(fields.unitOfMeasure);
     setDefaultUnitPrice(fields.defaultUnitPrice);
     setUnitCost(fields.unitCost ?? "");
@@ -636,7 +652,7 @@ export default function NewItem() {
     setEditingQueueId(null);
     setName(INITIAL_FORM.name);
     setDescription(INITIAL_FORM.description);
-    setMakeOrBuy(INITIAL_FORM.makeOrBuy);
+    setMakeChoice(INITIAL_FORM.makeOrBuy);
     setUnitOfMeasure(INITIAL_FORM.unitOfMeasure);
     setDefaultUnitPrice(INITIAL_FORM.defaultUnitPrice);
     setUnitCost(INITIAL_FORM.unitCost);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CreateBatch, GetAllBatches, GetAllItems } from "@/app/api/apiHandler";
 import { useAuth } from "@/components/AuthProvider";
 import { useToast } from "@/components/Toast";
@@ -21,7 +21,16 @@ import {
   sanitizeBatchListFilters,
 } from "@/lib/listFilters";
 import { formatMargin, formatMoney } from "@/lib/pricing";
+import { searchRequestsNewBatch } from "@/lib/onboarding";
 import { useRememberedListFilters } from "@/lib/useRememberedListFilters";
+
+function subscribeWalkthroughSearch() {
+  return () => {};
+}
+
+function readNewBatchRequest() {
+  return searchRequestsNewBatch(window.location.search);
+}
 
 const inputClass = `w-full ${controlClass}`;
 const labelClass = "text-[10px] font-black uppercase tracking-wide";
@@ -123,7 +132,13 @@ export default function BatchesPage() {
   const [makeItems, setMakeItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [panelOpen, setPanelOpen] = useState(false);
+  const requestedNewBatch = useSyncExternalStore(
+    subscribeWalkthroughSearch,
+    readNewBatchRequest,
+    () => false
+  );
+  const [panelChoice, setPanelChoice] = useState(null);
+  const panelOpen = panelChoice === null ? requestedNewBatch && canWrite : panelChoice;
   const [selectedItemId, setSelectedItemId] = useState("");
   const [sku, setSku] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -182,11 +197,11 @@ export default function BatchesPage() {
   const selectedItem = itemById.get(String(selectedItemId)) ?? null;
 
   const dismissPanel = () => {
-    setPanelOpen(false);
+    setPanelChoice(false);
   };
 
   const cancelPanel = () => {
-    setPanelOpen(false);
+    setPanelChoice(false);
     setCreateError("");
     setSelectedItemId("");
     setSku("");
@@ -205,7 +220,7 @@ export default function BatchesPage() {
   useEffect(() => {
     if (!panelOpen) return;
     const onKey = (event) => {
-      if (event.key === "Escape") setPanelOpen(false);
+      if (event.key === "Escape") setPanelChoice(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -242,7 +257,7 @@ export default function BatchesPage() {
         sku: sku.trim(),
       });
       toast.success("Batch created.");
-      setPanelOpen(false);
+      setPanelChoice(false);
       setCreateError("");
       setSelectedItemId("");
       setSku("");
@@ -305,7 +320,7 @@ export default function BatchesPage() {
               {canWrite ? (
                 <button
                   type="button"
-                  onClick={() => setPanelOpen(true)}
+                  onClick={() => setPanelChoice(true)}
                   aria-label="New batch"
                   title="New batch"
                   className="inline-flex h-7 w-7 items-center justify-center border-brutal-xs border-black bg-nv-cyan text-black text-sm font-black leading-none"

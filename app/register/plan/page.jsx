@@ -17,7 +17,7 @@ export default function RegisterPlanPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const plan = getPlanById(billing);
-  const homeHref = hasReadAccess ? "/items" : "/";
+  const homeHref = hasReadAccess ? "/home" : "/";
 
   useEffect(() => {
     if (loading) return;
@@ -26,7 +26,7 @@ export default function RegisterPlanPage() {
       return;
     }
     if (hasAppAccess) {
-      router.replace("/items");
+      router.replace("/home");
     }
   }, [loading, user, hasAppAccess, router]);
 
