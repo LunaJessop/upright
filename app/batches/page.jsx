@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CreateBatch, GetAllBatches, GetAllItems } from "@/app/api/apiHandler";
 import { useAuth } from "@/components/AuthProvider";
 import { useToast } from "@/components/Toast";
+import DeletedItemName from "@/components/DeletedItemName";
 import { groupPhasesByItem } from "@/components/BatchPhaseTracker";
 import BomTreeView from "@/components/BomTreeView";
 import { ClearAllFiltersButton, ListFilterField } from "@/components/ListFilterField";
@@ -20,6 +21,7 @@ import {
   batchMatchesListFilter,
   sanitizeBatchListFilters,
 } from "@/lib/listFilters";
+import { isDeletedItemRecord } from "@/lib/deletedItem";
 import { formatMargin, formatMoney } from "@/lib/pricing";
 import { searchRequestsNewBatch } from "@/lib/onboarding";
 import { useRememberedListFilters } from "@/lib/useRememberedListFilters";
@@ -421,9 +423,11 @@ export default function BatchesPage() {
                               {" "}
                               -{" "}
                             </span>
-                            <span className="font-medium text-nv-ink/80">
-                              {batch.item_name}
-                            </span>
+                            <DeletedItemName
+                              name={batch.item_name}
+                              deleted={isDeletedItemRecord(batch)}
+                              className="font-medium text-nv-ink/80"
+                            />
                           </p>
                           <span
                             className={`shrink-0 border border-black px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide ${STATUS_STYLES[batch.status] ?? STATUS_STYLES.planned}`}

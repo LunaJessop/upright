@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link.js";
+import { DeletedItemTag } from "@/components/DeletedItemName";
 import HelpIcon from "@/components/HelpIcon";
 import { brutalChrome, listClass, rowStripe } from "@/lib/chrome";
 
@@ -70,7 +71,10 @@ function BatchRow({ batch }) {
   return (
     <li>
       <Link href={batch.href} className="block py-2">
-        <span className="block text-sm font-black leading-snug">{batch.title}</span>
+        <span className="block text-sm font-black leading-snug">
+          {batch.title}
+          {batch.itemDeleted ? <DeletedItemTag /> : null}
+        </span>
         {batch.meta ? (
           <span className="mt-0.5 block text-xs font-medium text-nv-ink/70">{batch.meta}</span>
         ) : null}

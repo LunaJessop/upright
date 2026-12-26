@@ -14,6 +14,7 @@ import {
   startAdminImpersonation,
 } from "@/app/api/apiHandler";
 import AdminActivityPanel from "@/components/AdminActivityPanel";
+import DeletedItemName from "@/components/DeletedItemName";
 import AdminBillingPanel from "@/components/AdminBillingPanel";
 import AdminConfirmDialog from "@/components/AdminConfirmDialog";
 import AdminFrame, {
@@ -33,6 +34,7 @@ import {
   passwordResetConfirm,
 } from "@/lib/adminOps";
 import { brutalChrome, deleteButtonClass, inputClass, rowStripe } from "@/lib/chrome";
+import { isDeletedItemRecord } from "@/lib/deletedItem";
 import { ROLE_LABELS, getStoredToken, setStoredToken } from "@/lib/auth";
 import {
   canViewAsMember,
@@ -515,7 +517,16 @@ export default function AdminCustomerPage({ params }) {
             empty="No batches yet."
             columns={[
               { key: "sku", label: "SKU", render: (row) => cell(row.sku) },
-              { key: "item", label: "Item", render: (row) => cell(row.item_name) },
+              {
+                key: "item",
+                label: "Item",
+                render: (row) =>
+                  isDeletedItemRecord(row) ? (
+                    <DeletedItemName name={row.item_name} deleted />
+                  ) : (
+                    cell(row.item_name)
+                  ),
+              },
               { key: "status", label: "Status", render: (row) => cell(row.status) },
               { key: "quantity", label: "Quantity", render: (row) => cell(row.quantity) },
               {
