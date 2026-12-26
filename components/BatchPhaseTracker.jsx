@@ -1,7 +1,9 @@
 "use client";
 
-import IngredientProgress from "./IngredientProgress.jsx";
+import { savedItemName } from "@/lib/deletedItem";
 import { listClass, nestedHeaderClass, rowStripe } from "@/lib/chrome";
+import DeletedItemName, { DeletedItemTag } from "./DeletedItemName.jsx";
+import IngredientProgress from "./IngredientProgress.jsx";
 import {
   associateBatchPhaseIngredients,
   unassignedIngredientNote,
@@ -133,10 +135,16 @@ export function groupPhasesByItem(phases) {
 
     if (!indexByKey.has(key)) {
       indexByKey.set(key, groups.length);
+      const itemDeleted =
+        Object.prototype.hasOwnProperty.call(phase, "source_item_id") &&
+        phase.source_item_id == null;
       groups.push({
         key,
         itemId: phase.source_item_id ?? null,
-        name: phase.source_item_name || "Item",
+        itemDeleted,
+        name: itemDeleted
+          ? savedItemName(phase.source_item_name)
+          : phase.source_item_name || "Item",
         quantity: phase.source_item_qty,
         groupOrder: phase.group_order ?? groups.length + 1,
         phases: [],
@@ -185,7 +193,7 @@ function IngredientList({
         <li key={ingredient.key}>
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
             <p className="min-w-0 flex-1 basis-36 break-words text-left text-xs font-medium leading-snug text-nv-ink">
-              {ingredient.name}
+              <DeletedItemName name={ingredient.name} deleted={ingredient.itemDeleted} />
             </p>
             <div className="ml-auto shrink-0">
               <IngredientProgress
@@ -350,6 +358,7 @@ export default function BatchPhaseTracker({
           >
             <p className="text-sm font-black uppercase tracking-wide">
               {group.name}
+              {group.itemDeleted ? <DeletedItemTag /> : null}
             </p>
             {group.quantity != null && (
               <p className="mt-0.5 text-[10px] font-medium">

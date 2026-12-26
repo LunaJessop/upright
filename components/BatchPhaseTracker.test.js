@@ -49,7 +49,7 @@ test("a phase lists its ingredients beside play and complete", () => {
   assert.match(melt, />Ingredients</);
   assert.match(melt, /<ul[^>]*aria-label="Ingredients for Melt"[^>]*class="[^"]*list-disc/);
   assert.match(melt, /font-normal[^"]*"[^>]*>Melt the oils\./);
-  assert.match(melt, /text-xs font-medium[^"]*"[^>]*>Olive oil/);
+  assert.match(melt, /text-xs font-medium[^"]*"[^>]*>[\s\S]*Olive oil/);
   assert.match(melt, /class="[^"]*text-right[^"]*"/);
   assert.match(melt, /0/);
   assert.match(melt, /\/ 12 fl oz/);
@@ -134,4 +134,39 @@ test("a finished step shows Reopen and not Start, Stop, or Complete", () => {
   assert.doesNotMatch(html, />Stop</);
   assert.doesNotMatch(html, />Complete</);
   assert.doesNotMatch(html, /Pause/);
+});
+
+test("a deleted ingredient keeps its saved name and a muted deleted tag", () => {
+  const html = renderToStaticMarkup(
+    createElement(BatchPhaseTracker, {
+      phases: [
+        {
+          id: 1,
+          name: "Melt",
+          status: "complete",
+          source_item_id: null,
+          source_item_name: "Soap",
+        },
+      ],
+      components: [
+        {
+          id: 11,
+          item_id: null,
+          item_name: "Olive oil",
+          name: "",
+          phase_id: 7,
+          phase_name: "Melt",
+          quantity_allocated: 12,
+          unit_of_measure: "fl_oz",
+        },
+      ],
+      updating: true,
+      onStatusChange() {},
+    })
+  );
+  assert.match(html, /Olive oil/);
+  assert.match(html, /Soap/);
+  assert.match(html, /\(deleted\)/);
+  assert.doesNotMatch(html, /href="\/items\/null"/);
+  assert.doesNotMatch(html, /text-red-600[^"]*"[^>]*>\(deleted\)/);
 });
