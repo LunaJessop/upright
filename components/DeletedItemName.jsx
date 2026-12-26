@@ -4,7 +4,7 @@ import { DELETED_ITEM_LABEL, savedItemName } from "@/lib/deletedItem";
 export function DeletedItemTag({ className = "" }) {
   return (
     <span
-      className={`ml-1.5 inline-block shrink-0 border border-black/20 bg-nv-paper px-1 py-px align-middle text-[10px] font-bold lowercase tracking-wide text-nv-ink/55 normal-case ${className}`.trim()}
+      className={`ml-1.5 inline-block shrink-0 whitespace-nowrap border border-black/20 bg-nv-paper px-1 py-px align-middle text-[10px] font-bold lowercase tracking-wide text-nv-ink/55 normal-case ${className}`.trim()}
     >
       (deleted)
     </span>

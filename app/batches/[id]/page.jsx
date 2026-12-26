@@ -281,6 +281,7 @@ export default function BatchDetailPage({ params }) {
                         <DeletedItemName
                           name={batch.item_name}
                           deleted={isDeletedItemRecord(batch)}
+                          className="flex-col items-end"
                         />
                       ),
                     },
