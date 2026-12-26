@@ -1,10 +1,13 @@
+import DeletedItemName from "@/components/DeletedItemName";
 import { buildBatchReceipt } from "@/lib/batchReceipt";
 import { groupByPhaseName } from "@/lib/recipePhase";
 
-function ReceiptLine({ title, detail, amount }) {
+function ReceiptLine({ title, detail, amount, deleted = false }) {
   return (
     <div className="flex items-baseline justify-between gap-2 px-2 py-1.5 text-xs font-semibold">
-      <span className="min-w-0 shrink truncate">{title}</span>
+      <span className="min-w-0 shrink truncate">
+        {deleted ? <DeletedItemName name={title} deleted /> : title}
+      </span>
       <span className="min-w-0 flex-1 truncate text-right font-mono text-[10px] text-nv-ink/50">
         {detail}
       </span>
@@ -19,7 +22,13 @@ function MaterialLines({ lines }) {
   const grouped = groupByPhaseName(lines, (line) => line.phaseName);
   if (!grouped.grouped) {
     return lines.map((line) => (
-      <ReceiptLine key={line.key} title={line.title} detail={line.detail} amount={line.amount} />
+      <ReceiptLine
+        key={line.key}
+        title={line.title}
+        detail={line.detail}
+        amount={line.amount}
+        deleted={line.deleted}
+      />
     ));
   }
   return grouped.groups.map((group) => (
@@ -28,7 +37,13 @@ function MaterialLines({ lines }) {
         {group.name}
       </p>
       {group.rows.map((line) => (
-        <ReceiptLine key={line.key} title={line.title} detail={line.detail} amount={line.amount} />
+        <ReceiptLine
+          key={line.key}
+          title={line.title}
+          detail={line.detail}
+          amount={line.amount}
+          deleted={line.deleted}
+        />
       ))}
     </div>
   ));

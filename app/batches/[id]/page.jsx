@@ -15,12 +15,14 @@ import BomTreeView from "@/components/BomTreeView";
 import { BatchDataList } from "@/components/BatchDataFields";
 import BatchPhaseTracker, { currentPhaseLabel } from "@/components/BatchPhaseTracker";
 import BatchReceipt from "@/components/BatchReceipt";
+import DeletedItemName from "@/components/DeletedItemName";
 import { BatchDetailSkeleton } from "@/components/Skeleton";
 import { useAuth } from "@/components/AuthProvider";
 import { useToast } from "@/components/Toast";
 import { allocationQuantityUnit } from "@/lib/batchAllocation";
 import { applyProgressSave } from "@/lib/batchProgress";
 import { brutalChrome } from "@/lib/chrome";
+import { batchItemHref, isDeletedItemRecord } from "@/lib/deletedItem";
 import { HELP_LABELS, HELP_TEXT } from "@/lib/helpText";
 import { SectionCard } from "@/app/items/[id]/components/ItemDetailChrome";
 
@@ -90,7 +92,7 @@ export default function BatchDetailPage({ params }) {
         setBatch(row);
         return Promise.all([
           GetAllItems().catch(() => []),
-          row?.item_id
+          row?.item_id != null
             ? GetItemById(row.item_id).catch(() => null)
             : Promise.resolve(null),
         ]).then(([items, item]) => {
@@ -204,7 +206,10 @@ export default function BatchDetailPage({ params }) {
       unit_of_measure: allocationQuantityUnit({
         batchStatus: batch?.status,
         recordedUnit: component.unit_of_measure,
-        stockUnit: itemById.get(String(component.item_id))?.unit_of_measure,
+        stockUnit:
+          component.item_id != null
+            ? itemById.get(String(component.item_id))?.unit_of_measure
+            : undefined,
       }),
     }));
   }, [batch, itemById]);
@@ -236,7 +241,10 @@ export default function BatchDetailPage({ params }) {
                 {batch.sku || `Batch #${batch.id}`}
               </p>
               <h1 className="break-words text-3xl font-black uppercase leading-tight">
-                {batch.item_name}
+                <DeletedItemName
+                  name={batch.item_name}
+                  deleted={isDeletedItemRecord(batch)}
+                />
               </h1>
               <div className="mt-3 flex flex-wrap gap-2">
                 <span
@@ -267,16 +275,26 @@ export default function BatchDetailPage({ params }) {
               <SectionCard title="Batch data" accent="bg-nv-purple-dark">
                 <BatchDataList
                   fields={[
-                    { label: "Item", value: batch.item_name },
+                    {
+                      label: "Item",
+                      value: (
+                        <DeletedItemName
+                          name={batch.item_name}
+                          deleted={isDeletedItemRecord(batch)}
+                        />
+                      ),
+                    },
                     {
                       label: "Item link",
-                      value: (
+                      value: batchItemHref(batch) ? (
                         <Link
-                          href={`/items/${batch.item_id}`}
+                          href={batchItemHref(batch)}
                           className="text-nv-violet underline"
                         >
                           View item
                         </Link>
+                      ) : (
+                        <span className="font-medium text-nv-ink/55">Unavailable</span>
                       ),
                     },
                     { label: "SKU", value: batch.sku || "—" },
